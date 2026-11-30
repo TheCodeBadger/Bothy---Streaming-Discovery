@@ -1,11 +1,12 @@
 .detail-page {
-    max-width: 1120px;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 1.5rem 1.25rem 3.5rem;
+    padding: 1.75rem 1.25rem 3.5rem;
     color: var(--bothy-text-primary, #f3f0e8);
 }
 
 .detail-card {
+    
     position: relative;
     display: grid;
     grid-template-columns: 225px minmax(0, 1fr) 160px;
