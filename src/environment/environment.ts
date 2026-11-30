@@ -3,8 +3,11 @@ export const environment = {
   // Find these in your Supabase project settings.
   // Use the public anon/publishable key only.
   // NEVER place a service_role key in an Angular application.
-  supabaseUrl: 'https://supabase.com/dashboard/project/amgyknoqxlojeybhmvtb',       
-  supabaseAnonKey: 'sb_secret_EgL2iC_EVRlOus8aKLQb_w_Rv2Ypu_8',
+
+
+  supabaseUrl: 'https://amgyknoqxlojeybhmvtb.supabase.co',       
+  supabaseAnonKey: 'sb_publishable_N6X-xMtjkJMBz-PrpcrmPg_YL7GmkZv',
+
 
   // TMDb API key used when making requests to the TMDb API.
   // Add your own key from your TMDb developer account.

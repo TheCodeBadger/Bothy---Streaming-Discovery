@@ -1,12 +1,7 @@
 @import "primeicons/primeicons.css";
 
 :root {
-  // =========================================================
-  // DESIGN TOKENS
-  // Replace these values with the design tokens from your
-  // Assessment 2 Figma design system.
-  // =========================================================
-  // Colour
+
   --color-primary:        #3b82f6;
   --color-surface:        #000000;
   --color-surface-raised: #2c2c2c;
@@ -54,6 +49,36 @@
 
   // Layout
   --max-width: 1320px;
+  --bothy-bg-base: #111815;
+  --bothy-bg-nav: #202923;
+  --bothy-surface-primary: #18211C;
+  --bothy-surface-raised: #222D26;
+  --bothy-surface-card: #1C2420;
+  --bothy-surface-hover: #252F29;
+  --bothy-accent-gold: #C58A4B;
+  --bothy-accent-heather: #A99AB0;
+  --bothy-text-primary: #F3F0E8;
+  --bothy-text-secondary: #B4BDB5;
+  --bothy-text-subtle: #77847A;
+  --bothy-border-subtle: #46534A;
+  --bothy-state-success: #8FC49A;
+  --bothy-state-warning: #C58A4B;
+}
+
+html,
+body {
+  background-color: var(--bothy-bg-base);
+  color: var(--bothy-text-primary);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bothy-accent-gold);
+  outline-offset: 2px;
+
 }
 
 // PrimeNG token bridge.

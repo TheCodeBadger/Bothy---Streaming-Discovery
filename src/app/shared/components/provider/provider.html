@@ -1,0 +1,37 @@
+<section class="providers-box" aria-labelledby="providers-heading">
+    <div class="providers-header">
+        <div>
+            <h2 id="providers-heading">Where to Watch</h2>
+            <p>Available to stream in the United Kingdom</p>
+        </div>
+        @if (providers()?.link) {
+        <a [href]="providers()!.link" target="_blank" rel="noopener noreferrer">
+            TMDb Watch Link <i class="pi pi-external-link" aria-hidden="true"></i>
+        </a>
+        }
+    </div>
+
+    @if (hasProviders()) {
+    <div class="provider-list" role="list" aria-label="UK streaming providers">
+        @for (p of providers()!.flatrate ?? []; track p.provider_id) {
+        <div class="provider-badge" role="listitem" [title]="p.provider_name + ' (Stream)'">
+            <img [src]="'https://image.tmdb.org/t/p/w92' + p.logo_path" [alt]="p.provider_name" loading="lazy" />
+        </div>
+        }
+
+        @for (p of providers()!.rent ?? []; track p.provider_id) {
+        <div class="provider-badge" role="listitem" [title]="p.provider_name + ' (Rent)'">
+            <img [src]="'https://image.tmdb.org/t/p/w92' + p.logo_path" [alt]="p.provider_name" loading="lazy" />
+        </div>
+        }
+
+        @for (p of providers()!.buy ?? []; track p.provider_id) {
+        <div class="provider-badge" role="listitem" [title]="p.provider_name + ' (Buy)'">
+            <img [src]="'https://image.tmdb.org/t/p/w92' + p.logo_path" [alt]="p.provider_name" loading="lazy" />
+        </div>
+        }
+    </div>
+    } @else {
+    <p class="providers-empty">No UK streaming, rental, or purchase providers listed for this title.</p>
+    }
+</section>

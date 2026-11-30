@@ -1,10 +1,39 @@
-<router-outlet>
-    <div style="background-color: #141210; color: #FAF8F5; min-height: 100vh; padding: 20px; font-family: sans-serif;">
-        <header style="margin-bottom: 20px; border-bottom: 1px solid #211D1A; padding-bottom: 10px;">
-            <h1 style="color: #F19A0B; margin: 0;">Bothy Media Discovery</h1>
-        </header>
-        <main>
-            <router-outlet></router-outlet>
-        </main>
+@if (!isTitleDetail()) {
+<header class="app-header">
+    <div class="app-header-inner">
+        <a class="brand-logo" routerLink="/discover">BOTHY</a>
+
+        <nav class="app-nav" aria-label="Primary navigation">
+            <a routerLink="/discover" [class.is-active]="activeTab() === 'discover'"
+                [attr.aria-current]="activeTab() === 'discover' ? 'page' : null">
+                Discover
+            </a>
+            <a routerLink="/watchlist" [class.is-active]="activeTab() === 'watchlist'"
+                [attr.aria-current]="activeTab() === 'watchlist' ? 'page' : null">
+                My Watchlist
+            </a>
+        </nav>
+
+        <div class="app-user-greeting">
+            @if (isLoggedIn()) {
+            <span>{{ timeGreeting() }},</span>
+            <span class="greeting-name">{{ userName() }}</span>
+            } @else {
+            <a routerLink="/login" class="signin-link">Sign in</a>
+            }
+        </div>
     </div>
-</router-outlet>
+</header>
+}
+
+@if (hero(); as activeHero) {
+<section class="app-hero" aria-label="Featured banner">
+    <div class="app-hero-inner">
+        <p class="hero-eyebrow">{{ activeHero.eyebrow }}</p>
+        <h1 class="hero-heading">{{ activeHero.title }}</h1>
+        <p class="hero-subtitle">{{ activeHero.subtitle }}</p>
+    </div>
+</section>
+}
+
+<router-outlet />

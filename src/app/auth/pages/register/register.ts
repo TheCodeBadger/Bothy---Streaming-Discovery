@@ -22,8 +22,11 @@ export class Register {
   error = '';
 
   registerForm = this.fb.group({
+
+    username: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [Validators.required, Validators.minLength(6)]],
+
   });
 
   onSubmit() {
@@ -31,8 +34,9 @@ export class Register {
     this.loading = true;
     this.error = '';
 
-    const {email, password} = this.registerForm.value;
-    this.authService.register(email!, password!).subscribe({
+
+    const {email, password, username} = this.registerForm.value;
+    this.authService.register(email!, password!, username!).subscribe({
       next: ({error}) => {
         this.loading = false;
         if (error) {
@@ -49,3 +53,9 @@ export class Register {
   }
 
 }
+
+   
+  
+
+
+

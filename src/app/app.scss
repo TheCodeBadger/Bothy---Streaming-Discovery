@@ -1,0 +1,135 @@
+.app-header {
+    width: 100%;
+    background-color: var(--bothy-bg-base, #111815);
+    border-bottom: 1px solid rgba(70, 83, 74, 0.35);
+    color: var(--bothy-text-primary, #f3f0e8);
+}
+
+.app-header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0.9rem 1.25rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+}
+
+.brand-logo {
+    justify-self: start;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    color: var(--bothy-text-primary, #f3f0e8);
+
+    &:hover {
+        color: var(--bothy-accent-gold, #c58a4b);
+    }
+}
+
+.app-nav {
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+
+    a {
+        font-size: 0.88rem;
+        text-decoration: none;
+        color: var(--bothy-text-secondary, #b4bdb5);
+        transition: color 0.15s ease;
+
+        &:hover,
+        &.is-active {
+            color: var(--bothy-accent-gold, #c58a4b);
+            font-weight: 600;
+        }
+    }
+}
+
+.app-user-greeting {
+    justify-self: end;
+    font-size: 0.85rem;
+    color: var(--bothy-text-secondary, #b4bdb5);
+    white-space: nowrap;
+
+    .greeting-name {
+        margin-left: 0.25rem;
+        color: var(--bothy-accent-gold, #c58a4b);
+        font-weight: 500;
+    }
+
+    .signin-link {
+        color: var(--bothy-accent-gold, #c58a4b);
+        text-decoration: none;
+        font-weight: 600;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.app-hero {
+    width: 100%;
+    min-height: 240px;
+    background-color: var(--bothy-surface-primary, #18211c);
+    background-image:
+        linear-gradient(180deg, rgba(17, 24, 21, 0.48) 0%, rgba(17, 24, 21, 0.75) 100%),
+        url('/bothy-hero.jpg');
+    background-size: cover;
+    background-position: center;
+    border-bottom: 1px solid rgba(70, 83, 74, 0.5);
+    display: flex;
+    align-items: center;
+}
+
+.app-hero-inner {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2.25rem 1.25rem;
+}
+
+.hero-eyebrow {
+    margin: 0 0 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bothy-accent-gold, #c58a4b);
+}
+
+.hero-heading {
+    margin: 0 0 0.45rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.9rem, 3.5vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--bothy-text-primary, #f3f0e8);
+}
+
+.hero-subtitle {
+    margin: 0;
+    max-width: 46ch;
+    font-size: 0.9rem;
+    color: var(--bothy-text-secondary, #b4bdb5);
+}
+
+@media (max-width: 767px) {
+    .app-header-inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .app-nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        padding-top: 0.35rem;
+        border-top: 1px solid rgba(70, 83, 74, 0.25);
+    }
+}

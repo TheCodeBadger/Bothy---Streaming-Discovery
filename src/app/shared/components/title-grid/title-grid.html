@@ -1,0 +1,5 @@
+<div class="film-grid" role="list">
+    @for (film of films(); track film.id) {
+    <app-film-card [film]="film" [showRating]="showRating()" />
+    }
+</div>

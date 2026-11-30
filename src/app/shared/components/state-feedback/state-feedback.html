@@ -1,0 +1,16 @@
+<div class="state-box" [attr.role]="variant() === 'error' ? 'alert' : 'status'" aria-live="polite">
+    <h2>{{ heading() }}</h2>
+    <p>{{ message() }}</p>
+
+    @if (actionLabel() && actionRoute()) {
+    <a [routerLink]="actionRoute()!" class="state-link-btn">
+        @if (actionIcon()) {
+        <i [class]="'pi ' + actionIcon()" aria-hidden="true"></i>
+        }
+        <span>{{ actionLabel() }}</span>
+    </a>
+    } @else if (actionLabel()) {
+    <p-button [label]="actionLabel()!" [icon]="actionIcon() ? 'pi ' + actionIcon() : undefined"
+        (onClick)="action.emit()" />
+    }
+</div>

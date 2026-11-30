@@ -27,12 +27,24 @@ export class Auth {
     });
   }
 
-  register(email: string, password: string) {
+
+  register(email: string, password: string, username: string) {
     // Supabase methods return Promises.
     // from() converts the Promise into an Observable so authentication
     // can be handled using the same RxJS patterns used elsewhere in Angular.
+    const cleanName = username.trim();
     return from(
-      supabase.auth.signUp({ email, password })
+      supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: cleanName,
+            username: cleanName,
+          },
+        }
+      })
+
     ).pipe(
       // tap() lets us perform a side effect without changing the response.
       // Here we update the application's current-user state after registration.
@@ -54,6 +66,18 @@ export class Auth {
       })
     );
   }
+
+  getDisplayName(user: User | null): string {
+    if (!user) return 'Guest';
+    return (
+      user.user_metadata?.['full_name'] ||
+      user.user_metadata?.['username'] ||
+      user.user_metadata?.['name'] ||
+      user.email?.split('@')[0] ||
+      'Viewer'
+    );
+  }
+
 
   logout() {
     // End the Supabase session, then clear the application's

@@ -1,0 +1,20 @@
+<section class="watchlist-page" aria-label="Saved watchlist films">
+    @if (loading()) {
+    <p class="watchlist-loading" role="status" aria-live="polite">
+        Loading your watchlist...
+    </p>
+    } @else if (error()) {
+    <app-state-feedback variant="error" heading="Could not load watchlist" [message]="error()!" actionLabel="Retry"
+        actionIcon="pi-refresh" (action)="ngOnInit()" />
+    } @else if (items().length > 0) {
+    <div class="watchlist-grid">
+        @for (item of items(); track item.id) {
+        <app-film-card [film]="item" [showRating]="true" />
+        }
+    </div>
+    } @else {
+    <app-state-feedback variant="empty" heading="Your watchlist is empty"
+        message="Click the heart on any film card or detail page to save it for later." actionLabel="Browse Discover"
+        actionIcon="pi-compass" routerLink="/discover" />
+    }
+</section>

@@ -1,0 +1,102 @@
+<main class="detail-page">
+    @if (detailState$ | async; as state) {
+    @if (state.loading) {
+    <div class="detail-skeleton" role="status" aria-live="polite">
+        <p-skeleton width="100%" height="22rem" />
+    </div>
+    } @else if (state.error || !state.film) {
+    <app-state-feedback variant="error" heading="Could not load film details"
+        [message]="state.error || 'Film record unavailable.'" actionLabel="Retry" actionIcon="pi-refresh"
+        (action)="retry()" />
+    } @else {
+    @let film = state.film;
+    @let providers = ukProviders(film);
+
+    <article class="detail-card" [style.background-image]="
+          film.backdrop_path
+            ? 'linear-gradient(90deg, rgba(17, 24, 21, 0.25) 0%, rgba(17, 24, 21, 0.52) 45%, rgba(17, 24, 21, 0.42) 75%, rgba(17, 24, 21, 0.65) 100%), url(https://image.tmdb.org/t/p/w1280' +
+              film.backdrop_path +
+              ')'
+            : null
+        ">
+        <button type="button" class="detail-close-btn" aria-label="Close film details and return to discover"
+            (click)="closeDetail()">
+            <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+
+        <div class="detail-poster">
+            @if (film.poster_path) {
+            <img [src]="'https://image.tmdb.org/t/p/w500' + film.poster_path" [alt]="film.title + ' poster'" />
+            } @else {
+            <div class="poster-fallback">No Poster</div>
+            }
+        </div>
+
+        <div class="detail-info">
+            <h1 class="detail-title">{{ film.title }}</h1>
+
+            <div class="detail-meta">
+                @if (film.release_date) {
+                <span>{{ film.release_date.slice(0, 4) }}</span>
+                }
+                @if (genreText(film)) {
+                <span aria-hidden="true">&middot;</span>
+                <span>{{ genreText(film) }}</span>
+                }
+                @if (formatRuntime(film.runtime); as rt) {
+                <span aria-hidden="true">&middot;</span>
+                <span>{{ rt }}</span>
+                }
+            </div>
+
+            <div class="detail-rating-row">
+                <i class="pi pi-star-fill" aria-hidden="true"></i>
+                <span>{{ film.vote_average ? film.vote_average.toFixed(1) : 'NR' }}</span>
+            </div>
+
+            <h2>Synopsis</h2>
+            <p class="detail-overview">
+                {{ film.overview || 'No synopsis available for this title.' }}
+            </p>
+
+            <div class="watchlist-action-row">
+                <button type="button" class="watchlist-toggle-btn" [class.is-saved]="state.inWatchlist"
+                    [disabled]="togglingWatchlist" (click)="toggleWatchlist(film, state.inWatchlist)">
+                    <i class="pi" [class.pi-heart-fill]="state.inWatchlist" [class.pi-heart]="!state.inWatchlist"
+                        aria-hidden="true"></i>
+                    <span>{{ state.inWatchlist ? 'Added to watchlist' : 'Add to watchlist' }}</span>
+                </button>
+            </div>
+        </div>
+
+        <aside class="detail-credits" aria-label="Cast and crew">
+            @if (directorName(film); as director) {
+            <div class="credit-block">
+                <h3>Director</h3>
+                <p>{{ director }}</p>
+            </div>
+            }
+            @if (castList(film).length > 0) {
+            <div class="credit-block">
+                <h3>Cast</h3>
+                <ul>
+                    @for (actor of castList(film); track actor.id) {
+                    <li>{{ actor.name }}</li>
+                    }
+                </ul>
+            </div>
+            }
+        </aside>
+    </article>
+
+    <app-provider [providers]="providers" />
+
+    @if (recommendations(film).length > 0) {
+    <section class="rec-section" aria-labelledby="rec-heading">
+        <h2 id="rec-heading">You Might Also Like</h2>
+        <app-title-grid [films]="recommendations(film)" />
+    </section>
+    }
+    }
+    }
+</main>

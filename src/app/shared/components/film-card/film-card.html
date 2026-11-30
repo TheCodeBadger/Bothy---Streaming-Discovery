@@ -1,0 +1,35 @@
+<article class="film-card">
+    <div class="poster-wrap">
+        <a [routerLink]="['/title', film().id]" class="film-card-link"
+            [attr.aria-label]="'Open details for ' + film().title">
+            @if (film().poster_path) {
+            <img [src]="'https://image.tmdb.org/t/p/w500' + film().poster_path" [alt]="film().title + ' poster'"
+                loading="lazy" />
+            } @else {
+            <div class="poster-fallback">No Poster</div>
+            }
+        </a>
+
+        <button type="button" class="watchlist-heart-btn" [class.is-saved]="isSaved()" [disabled]="toggling()"
+            [attr.aria-pressed]="isSaved()" [attr.aria-label]="
+        isSaved()
+          ? 'Remove ' + film().title + ' from watchlist'
+          : 'Add ' + film().title + ' to watchlist'
+      " (click)="onToggleWatchlist($event)">
+            <i class="pi" [class.pi-heart-fill]="isSaved()" [class.pi-heart]="!isSaved()" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <a [routerLink]="['/title', film().id]" class="film-body">
+        <h3 class="film-title">{{ film().title }}</h3>
+        <div class="film-meta">
+            <span>{{ film().release_date ? film().release_date.slice(0, 4) : '—' }}</span>
+            @if (showRating()) {
+            <span class="film-rating">
+                <i class="pi pi-star-fill" aria-hidden="true"></i>
+                <span>{{ film().vote_average ? film().vote_average.toFixed(1) : 'NR' }}</span>
+            </span>
+            }
+        </div>
+    </a>
+</article>

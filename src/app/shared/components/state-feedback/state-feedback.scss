@@ -1,0 +1,40 @@
+.state-box {
+    max-width: 32rem;
+    margin: 2.5rem auto;
+    padding: 2rem;
+    text-align: center;
+    background-color: var(--bothy-surface-primary);
+    border: 1px solid var(--bothy-border-subtle);
+    border-radius: 0.75rem;
+
+    h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        margin: 0 0 0.5rem;
+        font-size: 1.4rem;
+        font-weight: 400;
+        color: var(--bothy-text-primary);
+    }
+
+    p {
+        margin: 0 0 1.25rem;
+        font-size: 0.9rem;
+        color: var(--bothy-text-secondary);
+    }
+}
+
+.state-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1.4rem;
+    border-radius: 0.45rem;
+    background-color: var(--bothy-accent-gold);
+    color: var(--bothy-bg-base);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+
+    &:hover {
+        filter: brightness(1.08);
+    }
+}

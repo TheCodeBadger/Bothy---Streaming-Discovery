@@ -1,1 +1,110 @@
-<p>discover works!</p>
+<main class="discover-page">
+    <header class="discover-header">
+        <div>
+            <h2 class="discover-greeting">
+                {{ timeOfDayGreeting }}, <span class="accent-gold">{{ userName() }}</span>
+            </h2>
+            <p class="discover-subtitle">What are you in the mood for?</p>
+        </div>
+
+        <div class="discover-toolbar">
+            <button type="button" class="mobile-filter-toggle" [attr.aria-expanded]="mobileFiltersOpen()"
+                aria-controls="filter-controls" (click)="toggleMobileFilters()">
+                <i class="pi pi-sliders-h" aria-hidden="true"></i>
+                <span>{{ mobileFiltersOpen() ? 'Hide Filters' : 'Filters' }}</span>
+            </button>
+
+            <div class="sort-control">
+                <label for="sort-select">Sort by</label>
+                <p-select inputId="sort-select" [options]="sortOptions" [(ngModel)]="draftFilters.sortBy"
+                    optionLabel="label" optionValue="value" (onChange)="onFilterChange()" />
+            </div>
+        </div>
+    </header>
+
+    <section id="filter-controls" aria-label="Filter films" class="filter-panel"
+        [class.filter-panel--collapsed]="!mobileFiltersOpen()">
+        <div class="filter-grid">
+            <div class="filter-field">
+                <label for="filter-genres">Genre</label>
+                <p-multiSelect inputId="filter-genres" [options]="genres" [(ngModel)]="draftFilters.genres"
+                    optionLabel="name" optionValue="id" placeholder="All genres" [maxSelectedLabels]="2"
+                    (onChange)="onFilterChange()" />
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-year">Release Year</label>
+                <p-select inputId="filter-year" [options]="yearOptions" [(ngModel)]="draftFilters.releaseYear"
+                    optionLabel="label" optionValue="value" placeholder="Any year" [showClear]="true"
+                    (onChange)="onFilterChange()" />
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-rating">Minimum Rating</label>
+                <p-select inputId="filter-rating" [options]="ratingOptions" [(ngModel)]="draftFilters.minRating"
+                    optionLabel="label" optionValue="value" placeholder="Any rating" [showClear]="true"
+                    (onChange)="onFilterChange()" />
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-runtime">Runtime</label>
+                <p-select inputId="filter-runtime" [options]="runtimeOptions" [(ngModel)]="draftFilters.runtime"
+                    optionLabel="label" optionValue="value" placeholder="Any duration" [showClear]="true"
+                    (onChange)="onFilterChange()" />
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-provider">Streaming Provider</label>
+                <p-select inputId="filter-provider" [options]="providers" [(ngModel)]="draftFilters.providerId"
+                    optionLabel="provider_name" optionValue="provider_id" placeholder="Any UK provider" [filter]="true"
+                    filterBy="provider_name" [showClear]="true" (onChange)="onFilterChange()" />
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-language">Language</label>
+                <p-select inputId="filter-language" [options]="languages" [(ngModel)]="draftFilters.language"
+                    optionLabel="english_name" optionValue="iso_639_1" placeholder="Any language" [filter]="true"
+                    filterBy="english_name" [showClear]="true" (onChange)="onFilterChange()" />
+            </div>
+        </div>
+    </section>
+
+    @if (chips.length > 0) {
+    <div class="active-chips-bar" aria-label="Active filters">
+        <span class="chips-label">Current filters:</span>
+        @for (chip of chips; track trackChip($index, chip)) {
+        <button type="button" class="filter-chip" (click)="removeChip(chip)"
+            [attr.aria-label]="'Remove filter ' + chip.label">
+            <span>{{ chip.label }}</span>
+            <span aria-hidden="true">&times;</span>
+        </button>
+        }
+        <button type="button" class="clear-all-btn" (click)="clearAll()">
+            Clear All &times;
+        </button>
+    </div>
+    }
+
+    @if (tmdb.discoverState$ | async; as state) {
+    @if (state.loading) {
+    <div class="film-grid" role="status" aria-live="polite" aria-label="Loading films">
+        @for (item of skeletonCards; track item) {
+        <div class="skeleton-card">
+            <p-skeleton width="100%" height="14rem" />
+            <p-skeleton width="80%" height="1rem" />
+            <p-skeleton width="40%" height="0.85rem" />
+        </div>
+        }
+    </div>
+    } @else if (state.error) {
+    <app-state-feedback variant="error" heading="Could not load films" [message]="state.error" actionLabel="Retry"
+        actionIcon="pi-refresh" (action)="tmdb.retry()" />
+    } @else if (state.films.length === 0) {
+    <app-state-feedback variant="empty" heading="No films match your filters"
+        message="Try clearing one or more filters to browse more titles." actionLabel="Clear All Filters"
+        actionIcon="pi-filter-slash" (action)="clearAll()" />
+    } @else {
+    <app-title-grid [films]="state.films" />
+    }
+    }
+</main>

@@ -3,5 +3,12 @@ import { environment } from '../../../environment/environment';
 
 export const supabase = createClient(
   environment.supabaseUrl,
-  environment.supabaseAnonKey
+
+  environment.supabaseAnonKey,{
+    auth: {
+      lock: async (__setFunctionName, _aquireTimeout, fn) => await fn(),
+    }
+
+    }  
+
 );
