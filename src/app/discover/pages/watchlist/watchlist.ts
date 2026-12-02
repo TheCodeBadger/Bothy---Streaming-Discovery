@@ -1,8 +1,7 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { WatchlistService } from '../../services/watchlist/watchlist';
-import { Film } from '../../services/tmdb/tmdb';
 import { FilmCardComponent } from '../../../shared/components/film-card/film-card';
 import { StateFeedbackComponent } from '../../../shared/components/state-feedback/state-feedback';
 
@@ -13,22 +12,18 @@ import { StateFeedbackComponent } from '../../../shared/components/state-feedbac
     styleUrl: './watchlist.scss',
 })
 export class Watchlist implements OnInit {
-    public watchlist: WatchlistService = inject(WatchlistService);
-    private destroyRef = inject(DestroyRef);
+    public watchlist = inject(WatchlistService);
 
     loading = signal<boolean>(true);
     error = signal<string | null>(null);
-    items = signal<Film[]>([]);
+    items = toSignal(this.watchlist.items$, { initialValue: [] });
 
+    // Triggers the initial watchlist fetch when the view initializes
     ngOnInit(): void {
-        this.watchlist.items$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((films: Film[]) => {
-            this.items.set(films);
-            this.loading.set(false);
-        });
-
         void this.runInitialLoad();
     }
 
+    // Removes a saved film and displays a message if the deletion fails
     async removeFilm(filmId: number): Promise<void> {
         this.error.set(null);
         try {
@@ -38,6 +33,7 @@ export class Watchlist implements OnInit {
         }
     }
 
+    // Loads saved watchlist films from WatchlistService and updates loading/error signals
     private async runInitialLoad(): Promise<void> {
         this.error.set(null);
         try {

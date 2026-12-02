@@ -11,9 +11,6 @@ export class ProviderComponent {
 
     hasProviders(): boolean {
         const p = this.providers();
-        if (!p) {
-            return false;
-        }
-        return Boolean(p.flatrate?.length || p.rent?.length || p.buy?.length);
+        return Boolean(p?.flatrate?.length || p?.rent?.length || p?.buy?.length);
     }
 }

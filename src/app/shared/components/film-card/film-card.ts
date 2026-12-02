@@ -34,17 +34,7 @@ export class FilmCardComponent {
 
         this.toggling.set(true);
         try {
-            const currentFilm = this.film();
-            const normalizedFilm: Film = {
-                ...currentFilm,
-                backdrop_path: currentFilm.backdrop_path ?? null,
-            };
-
-            if (this.isSaved()) {
-                await this.watchlist.remove(normalizedFilm.id);
-            } else {
-                await this.watchlist.add(normalizedFilm);
-            }
+            await this.watchlist.toggle(this.film());
         } finally {
             this.toggling.set(false);
         }

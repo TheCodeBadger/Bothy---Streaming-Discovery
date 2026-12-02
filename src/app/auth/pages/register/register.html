@@ -8,8 +8,6 @@
 
         <form class="auth-form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
             <div class="field">
-<<<<<<< HEAD
-=======
                 <label for="username">Username</label>
                 <input pInputText id="username" type="text" autocomplete="username" formControlName="username"
                     aria-describedby="username-error" />
@@ -25,7 +23,6 @@
                 }
             </div>
             <div class="field">
->>>>>>> b749bf7 (Refined the film detail modal, broke down angular components, fully working but requires testing and polish)
                 <label for="email">Email</label>
                 <input pInputText id="email" type="email" autocomplete="email" formControlName="email" aria-describedby="email-error" />
                 @if (registerForm.controls.email.invalid && registerForm.controls.email.touched) {

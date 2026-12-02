@@ -14,7 +14,6 @@ import {
   switchMap,
 } from 'rxjs';
 
-
 export interface Film {
   id: number;
   title: string;
@@ -101,9 +100,7 @@ export const INITIAL_FILTERS: DiscoverFilters = {
 @Injectable({
   providedIn: 'root',
 })
-
 export class Tmdb {
-
   private http = inject(HttpClient);
   private readonly baseUrl = 'https://api.themoviedb.org/3';
   private readonly apiKey = environment.tmdbAPIKey;
@@ -143,16 +140,8 @@ export class Tmdb {
     const next = { ...this.filtersSubject.value };
     if (key === 'genres' && typeof value === 'number') {
       next.genres = next.genres.filter((id) => id !== value);
-    } else if (key === 'releaseYear') {
-      next.releaseYear = null;
-    } else if (key === 'minRating') {
-      next.minRating = null;
-    } else if (key === 'runtime') {
-      next.runtime = null;
-    } else if (key === 'providerId') {
-      next.providerId = null;
-    } else if (key === 'language') {
-      next.language = null;
+    } else if (key !== 'genres' && key !== 'sortBy') {
+      next[key] = null;
     }
     this.filtersSubject.next(next);
   }
@@ -166,7 +155,7 @@ export class Tmdb {
   }
 
   getGenres(): Observable<Genre[]> {
-    const params = new HttpParams().set('api_key', this.apiKey).set('language', 'en-GB');
+    const params = this.createParams({ language: 'en-GB' });
     return this.http
       .get<{ genres: Genre[] }>(`${this.baseUrl}/genre/movie/list`, { params })
       .pipe(
@@ -176,7 +165,7 @@ export class Tmdb {
   }
 
   getWatchProviders(region = 'GB'): Observable<WatchProviderOption[]> {
-    const params = new HttpParams().set('api_key', this.apiKey).set('watch_region', region);
+    const params = this.createParams({ watch_region: region });
     return this.http
       .get<{ results: WatchProviderOption[] }>(`${this.baseUrl}/watch/providers/movie`, { params })
       .pipe(
@@ -188,7 +177,7 @@ export class Tmdb {
   }
 
   getLanguages(): Observable<LanguageOption[]> {
-    const params = new HttpParams().set('api_key', this.apiKey);
+    const params = this.createParams();
     return this.http
       .get<LanguageOption[]>(`${this.baseUrl}/configuration/languages`, { params })
       .pipe(
@@ -202,22 +191,22 @@ export class Tmdb {
   }
 
   getMovieDetails(movieId: number): Observable<FilmDetail> {
-    const params = new HttpParams()
-      .set('api_key', this.apiKey)
-      .set('language', 'en-GB')
-      .set('append_to_response', 'watch/providers,credits,recommendations');
+    const params = this.createParams({
+      language: 'en-GB',
+      append_to_response: 'watch/providers,credits,recommendations',
+    });
 
     return this.http.get<FilmDetail>(`${this.baseUrl}/movie/${movieId}`, { params });
   }
 
   getMovies(filters: DiscoverFilters = this.filtersSubject.value): Observable<Film[]> {
-    let params = new HttpParams()
-      .set('api_key', this.apiKey)
-      .set('language', 'en-GB')
-      .set('watch_region', 'GB')
-      .set('include_adult', 'false')
-      .set('page', '1')
-      .set('sort_by', filters.sortBy || 'popularity.desc');
+    let params = this.createParams({
+      language: 'en-GB',
+      watch_region: 'GB',
+      include_adult: 'false',
+      page: '1',
+      sort_by: filters.sortBy || 'popularity.desc',
+    });
 
     if (filters.genres.length > 0) {
       params = params.set('with_genres', filters.genres.join(','));
@@ -246,6 +235,15 @@ export class Tmdb {
     return this.http
       .get<{ results?: Film[] }>(`${this.baseUrl}/discover/movie`, { params })
       .pipe(map((response) => response.results || []));
+  }
 
+  private createParams(extra?: Record<string, string>): HttpParams {
+    let params = new HttpParams().set('api_key', this.apiKey);
+    if (extra) {
+      for (const [key, val] of Object.entries(extra)) {
+        params = params.set(key, val);
+      }
+    }
+    return params;
   }
 }

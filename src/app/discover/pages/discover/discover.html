@@ -27,7 +27,7 @@
         <div class="filter-grid">
             <div class="filter-field">
                 <label for="filter-genres">Genre</label>
-                <p-multiSelect inputId="filter-genres" [options]="genres" [(ngModel)]="draftFilters.genres"
+                <p-multiSelect inputId="filter-genres" [options]="genres()" [(ngModel)]="draftFilters.genres"
                     optionLabel="name" optionValue="id" placeholder="All genres" [maxSelectedLabels]="2"
                     (onChange)="onFilterChange()" />
             </div>
@@ -55,24 +55,24 @@
 
             <div class="filter-field">
                 <label for="filter-provider">Streaming Provider</label>
-                <p-select inputId="filter-provider" [options]="providers" [(ngModel)]="draftFilters.providerId"
+                <p-select inputId="filter-provider" [options]="providers()" [(ngModel)]="draftFilters.providerId"
                     optionLabel="provider_name" optionValue="provider_id" placeholder="Any UK provider" [filter]="true"
                     filterBy="provider_name" [showClear]="true" (onChange)="onFilterChange()" />
             </div>
 
             <div class="filter-field">
                 <label for="filter-language">Language</label>
-                <p-select inputId="filter-language" [options]="languages" [(ngModel)]="draftFilters.language"
+                <p-select inputId="filter-language" [options]="languages()" [(ngModel)]="draftFilters.language"
                     optionLabel="english_name" optionValue="iso_639_1" placeholder="Any language" [filter]="true"
                     filterBy="english_name" [showClear]="true" (onChange)="onFilterChange()" />
             </div>
         </div>
     </section>
 
-    @if (chips.length > 0) {
+    @if (chips().length > 0) {
     <div class="active-chips-bar" aria-label="Active filters">
         <span class="chips-label">Current filters:</span>
-        @for (chip of chips; track trackChip($index, chip)) {
+        @for (chip of chips(); track trackChip($index, chip)) {
         <button type="button" class="filter-chip" (click)="removeChip(chip)"
             [attr.aria-label]="'Remove filter ' + chip.label">
             <span>{{ chip.label }}</span>

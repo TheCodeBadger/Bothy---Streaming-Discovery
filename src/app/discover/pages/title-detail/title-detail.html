@@ -12,11 +12,10 @@
     @let film = state.film;
     @let providers = ukProviders(film);
 
+    <!-- Hero card displays the film backdrop behind poster, synopsis, and credits -->
     <article class="detail-card" [style.background-image]="
           film.backdrop_path
-            ? 'linear-gradient(90deg, rgba(17, 24, 21, 0.25) 0%, rgba(17, 24, 21, 0.52) 45%, rgba(17, 24, 21, 0.42) 75%, rgba(17, 24, 21, 0.65) 100%), url(https://image.tmdb.org/t/p/w1280' +
-              film.backdrop_path +
-              ')'
+            ? 'url(https://image.tmdb.org/t/p/w1280' + film.backdrop_path + ')'
             : null
         ">
         <button type="button" class="detail-close-btn" aria-label="Close film details and return to discover"
@@ -59,9 +58,10 @@
                 {{ film.overview || 'No synopsis available for this title.' }}
             </p>
 
+            <!-- Toggles whether this film is saved in the user's watchlist -->
             <div class="watchlist-action-row">
-                <button type="button" class="watchlist-toggle-btn" [class.is-saved]="state.inWatchlist"
-                    [disabled]="togglingWatchlist" (click)="toggleWatchlist(film, state.inWatchlist)">
+                <button type="button" class="watchlist-toggle-btn" [disabled]="togglingWatchlist"
+                    (click)="toggleWatchlist(film)">
                     <i class="pi" [class.pi-heart-fill]="state.inWatchlist" [class.pi-heart]="!state.inWatchlist"
                         aria-hidden="true"></i>
                     <span>{{ state.inWatchlist ? 'Added to watchlist' : 'Add to watchlist' }}</span>
@@ -89,8 +89,10 @@
         </aside>
     </article>
 
+    <!-- Renders UK streaming, rent, and buy options via ProviderComponent -->
     <app-provider [providers]="providers" />
 
+    <!-- Renders recommended films via TitleGridComponent -->
     @if (recommendations(film).length > 0) {
     <section class="rec-section" aria-labelledby="rec-heading">
         <h2 id="rec-heading">You Might Also Like</h2>

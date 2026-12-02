@@ -1,6 +1,7 @@
-import { Component, OnInit, OnDestroy, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { Router, NavigationEnd, RouterLink, RouterOutlet } from '@angular/router';
-import { Subscription, filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { Auth } from './auth/services/auth';
 
 interface HeroConfig {
@@ -15,49 +16,45 @@ interface HeroConfig {
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
-export class App implements OnInit, OnDestroy {
+export class App implements OnInit {
   private auth = inject(Auth);
   private router = inject(Router);
-  private hostRef = inject(ElementRef<HTMLElement>);
-  private sub?: Subscription;
-  private navSub?: Subscription;
+  private destroyRef = inject(DestroyRef);
 
   isLoggedIn = signal<boolean>(false);
   userName = signal<string>('');
   timeGreeting = signal<string>(this.getTimeGreeting());
-  menuOpen = signal<boolean>(false);
   isTitleDetail = signal<boolean>(this.router.url.startsWith('/title/'));
   activeTab = signal<'discover' | 'watchlist'>(this.getActiveTab(this.router.url));
   hero = signal<HeroConfig | null>(this.getHeroForUrl(this.router.url, ''));
 
+  // Syncs greeting, active navigation tab, and hero banner with auth and route changes
   ngOnInit(): void {
-    this.sub = this.auth.currentUser$.subscribe((user) => {
-      this.timeGreeting.set(this.getTimeGreeting());
+    this.auth.currentUser$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((user) => {
+        this.timeGreeting.set(this.getTimeGreeting());
 
-      if (!user) {
-        this.isLoggedIn.set(false);
-        this.userName.set('');
-        this.hero.set(this.getHeroForUrl(this.router.url, ''));
-        return;
-      }
+        if (!user) {
+          this.isLoggedIn.set(false);
+          this.userName.set('');
+          this.hero.set(this.getHeroForUrl(this.router.url, ''));
+          return;
+        }
 
-      const name =
-        user.user_metadata?.['username'] ||
-        user.user_metadata?.['full_name'] ||
-        user.user_metadata?.['name'] ||
-        user.email?.split('@')[0] ||
-        'Viewer';
+        const name = this.auth.getDisplayName(user);
+        this.isLoggedIn.set(true);
+        this.userName.set(name);
+        this.hero.set(this.getHeroForUrl(this.router.url, name));
+      });
 
-      this.isLoggedIn.set(true);
-      this.userName.set(name);
-      this.hero.set(this.getHeroForUrl(this.router.url, name));
-    });
-
-    this.navSub = this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe((event) => {
         const url = event.urlAfterRedirects;
-        this.menuOpen.set(false);
         this.timeGreeting.set(this.getTimeGreeting());
         this.isTitleDetail.set(url.startsWith('/title/'));
         this.activeTab.set(this.getActiveTab(url));
@@ -65,25 +62,13 @@ export class App implements OnInit, OnDestroy {
       });
   }
 
-  toggleUserMenu(event: MouseEvent): void {
-    event.stopPropagation();
-    this.menuOpen.update((open) => !open);
-  }
-
+  // Signs out of Supabase and redirects to the login route
   onLogout(): void {
-    this.menuOpen.set(false);
     this.auth.logout().subscribe({
       next: () => {
         void this.router.navigate(['/login']);
       },
     });
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.hostRef.nativeElement.contains(event.target as Node)) {
-      this.menuOpen.set(false);
-    }
   }
 
   private getTimeGreeting(): string {
@@ -118,10 +103,5 @@ export class App implements OnInit, OnDestroy {
       subtitle:
         'Discover films worth settling in for, from timeless classics to hidden gems.',
     };
-  }
-
-  ngOnDestroy(): void {
-    this.sub?.unsubscribe();
-    this.navSub?.unsubscribe();
   }
 }

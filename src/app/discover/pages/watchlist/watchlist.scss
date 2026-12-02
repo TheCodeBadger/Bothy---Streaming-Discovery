@@ -2,14 +2,14 @@
     max-width: 1280px;
     margin: 0 auto;
     padding: 1.75rem 1.25rem 3.5rem;
-    color: var(--bothy-text-primary, #f3f0e8);
+    color: var(--bothy-text-primary);
 }
 
 .watchlist-loading {
     margin: 2rem 0;
     text-align: center;
     font-size: 0.92rem;
-    color: var(--bothy-text-secondary, #b4bdb5);
+    color: var(--bothy-text-secondary);
 }
 
 .watchlist-grid {
@@ -19,13 +19,13 @@
     align-items: start;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1024px) {
     .watchlist-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
     .watchlist-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.9rem;

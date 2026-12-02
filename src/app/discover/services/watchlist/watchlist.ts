@@ -70,19 +70,28 @@ export class WatchlistService {
             return;
         }
 
+        const normalized: Film = {
+            id: film.id,
+            title: film.title,
+            poster_path: film.poster_path,
+            backdrop_path: film.backdrop_path ?? null,
+            release_date: film.release_date,
+            vote_average: film.vote_average ?? 0,
+        };
+
         const previous = this.itemsSubject.value;
-        if (!previous.some((f) => f.id === film.id)) {
-            this.itemsSubject.next([film, ...previous]);
+        if (!previous.some((f) => f.id === normalized.id)) {
+            this.itemsSubject.next([normalized, ...previous]);
         }
 
         const { error } = await supabase.from('watchlist').insert({
             user_id: user.id,
-            movie_id: film.id,
-            title: film.title,
-            poster_path: film.poster_path,
-            backdrop_path: film.backdrop_path,
-            release_date: film.release_date,
-            vote_average: film.vote_average ?? 0,
+            movie_id: normalized.id,
+            title: normalized.title,
+            poster_path: normalized.poster_path,
+            backdrop_path: normalized.backdrop_path,
+            release_date: normalized.release_date,
+            vote_average: normalized.vote_average,
         });
 
         if (error) {

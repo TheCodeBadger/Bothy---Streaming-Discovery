@@ -1,8 +1,8 @@
 .app-header {
     width: 100%;
-    background-color: var(--bothy-bg-base, #111815);
+    background-color: var(--bothy-bg-base);
     border-bottom: 1px solid rgba(70, 83, 74, 0.35);
-    color: var(--bothy-text-primary, #f3f0e8);
+    color: var(--bothy-text-primary);
 }
 
 .app-header-inner {
@@ -22,10 +22,10 @@
     font-weight: 400;
     letter-spacing: 0.14em;
     text-decoration: none;
-    color: var(--bothy-text-primary, #f3f0e8);
+    color: var(--bothy-text-primary);
 
     &:hover {
-        color: var(--bothy-accent-gold, #c58a4b);
+        color: var(--bothy-accent-gold);
     }
 }
 
@@ -38,12 +38,12 @@
     a {
         font-size: 0.88rem;
         text-decoration: none;
-        color: var(--bothy-text-secondary, #b4bdb5);
+        color: var(--bothy-text-secondary);
         transition: color 0.15s ease;
 
         &:hover,
         &.is-active {
-            color: var(--bothy-accent-gold, #c58a4b);
+            color: var(--bothy-accent-gold);
             font-weight: 600;
         }
     }
@@ -52,17 +52,26 @@
 .app-user-greeting {
     justify-self: end;
     font-size: 0.85rem;
-    color: var(--bothy-text-secondary, #b4bdb5);
+    color: var(--bothy-text-secondary);
     white-space: nowrap;
 
     .greeting-name {
         margin-left: 0.25rem;
-        color: var(--bothy-accent-gold, #c58a4b);
+        padding: 0;
+        border: none;
+        background: transparent;
+        font: inherit;
+        color: var(--bothy-accent-gold);
         font-weight: 500;
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
     }
 
     .signin-link {
-        color: var(--bothy-accent-gold, #c58a4b);
+        color: var(--bothy-accent-gold);
         text-decoration: none;
         font-weight: 600;
 
@@ -75,7 +84,7 @@
 .app-hero {
     width: 100%;
     min-height: 240px;
-    background-color: var(--bothy-surface-primary, #18211c);
+    background-color: var(--bothy-surface-primary);
     background-image:
         linear-gradient(180deg, rgba(17, 24, 21, 0.48) 0%, rgba(17, 24, 21, 0.75) 100%),
         url('/bothy-hero.jpg');
@@ -99,7 +108,7 @@
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--bothy-accent-gold, #c58a4b);
+    color: var(--bothy-accent-gold);
 }
 
 .hero-heading {
@@ -108,14 +117,13 @@
     font-size: clamp(1.9rem, 3.5vw, 2.75rem);
     font-weight: 400;
     line-height: 1.15;
-    color: var(--bothy-text-primary, #f3f0e8);
 }
 
 .hero-subtitle {
     margin: 0;
     max-width: 46ch;
     font-size: 0.9rem;
-    color: var(--bothy-text-secondary, #b4bdb5);
+    color: var(--bothy-text-secondary);
 }
 
 @media (max-width: 767px) {

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -43,25 +43,18 @@ export class Discover implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   userName = signal<string>('Guest');
+  genres = signal<Genre[]>([]);
+  providers = signal<WatchProviderOption[]>([]);
+  languages = signal<LanguageOption[]>([]);
+  activeFilters = signal<DiscoverFilters>({ ...INITIAL_FILTERS, genres: [] });
+  mobileFiltersOpen = signal(false);
 
-  get timeOfDayGreeting(): string {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Morning';
-    if (hour < 18) return 'Afternoon';
-    return 'Evening';
-  }
-
-  genres: Genre[] = [];
-  providers: WatchProviderOption[] = [];
-  languages: LanguageOption[] = [];
   draftFilters: DiscoverFilters = {
     ...INITIAL_FILTERS,
     genres: [...INITIAL_FILTERS.genres],
   };
-  chips: FilterChip[] = [];
-  mobileFiltersOpen = signal(false);
 
-  readonly skeletonCards = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  readonly skeletonCards = Array.from({ length: 10 }, (_, i) => i);
 
   readonly sortOptions = [
     { label: 'Most Popular', value: 'popularity.desc' },
@@ -82,84 +75,24 @@ export class Discover implements OnInit {
   ];
 
   readonly yearOptions = Array.from({ length: 60 }, (_, i) => {
-    const year = 2026 - i;
+    const year = new Date().getFullYear() - i;
     return { label: String(year), value: year };
   });
 
-  ngOnInit(): void {
-    this.tmdb
-      .getGenres()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((list) => {
-        this.genres = list;
-        this.rebuildChips();
-      });
-
-    this.tmdb
-      .getWatchProviders('GB')
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((list) => {
-        this.providers = list;
-        this.rebuildChips();
-      });
-
-    this.tmdb
-      .getLanguages()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((list) => {
-        this.languages = list;
-        this.rebuildChips();
-      });
-
-    this.tmdb.filters$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((filters) => {
-      this.draftFilters = { ...filters, genres: [...filters.genres] };
-      this.rebuildChips();
-    });
-
-    this.auth.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
-      if (!user) {
-        this.userName.set('Guest');
-        return;
-      }
-      const display =
-        user.user_metadata?.['full_name'] ||
-        user.user_metadata?.['username'] ||
-        user.user_metadata?.['name'] ||
-        user.email?.split('@')[0] ||
-        'Viewer';
-      this.userName.set(display);
-    });
+  get timeOfDayGreeting(): string {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Morning';
+    if (hour < 18) return 'Afternoon';
+    return 'Evening';
   }
 
-  toggleMobileFilters(): void {
-    this.mobileFiltersOpen.update((open) => !open);
-  }
-
-  onFilterChange(): void {
-    this.tmdb.updateFilters({
-      ...this.draftFilters,
-      genres: [...this.draftFilters.genres],
-    });
-  }
-
-  removeChip(chip: FilterChip): void {
-    this.tmdb.removeFilter(chip.key, chip.value);
-  }
-
-  clearAll(): void {
-    this.tmdb.resetFilters();
-  }
-
-  trackChip(_index: number, chip: FilterChip): string {
-    return `${String(chip.key)}-${String(chip.value)}`;
-  }
-
-  private rebuildChips(): void {
+  // Derives removable filter chips automatically from active filters and loaded lookup lists
+  chips = computed<FilterChip[]>(() => {
+    const f = this.activeFilters();
     const nextChips: FilterChip[] = [];
-    const f = this.draftFilters;
 
     for (const genreId of f.genres) {
-      const match = this.genres.find((g) => g.id === genreId);
+      const match = this.genres().find((g) => g.id === genreId);
       nextChips.push({
         key: 'genres',
         value: genreId,
@@ -182,7 +115,7 @@ export class Discover implements OnInit {
       nextChips.push({ key: 'runtime', value: f.runtime, label: rt ? rt.label : f.runtime });
     }
     if (f.providerId) {
-      const prov = this.providers.find((p) => p.provider_id === f.providerId);
+      const prov = this.providers().find((p) => p.provider_id === f.providerId);
       nextChips.push({
         key: 'providerId',
         value: f.providerId,
@@ -190,7 +123,7 @@ export class Discover implements OnInit {
       });
     }
     if (f.language) {
-      const lang = this.languages.find((l) => l.iso_639_1 === f.language);
+      const lang = this.languages().find((l) => l.iso_639_1 === f.language);
       nextChips.push({
         key: 'language',
         value: f.language,
@@ -198,6 +131,71 @@ export class Discover implements OnInit {
       });
     }
 
-    this.chips = nextChips;
+    return nextChips;
+  });
+
+  // Populates filter dropdown options and keeps draft/active filters and user greeting synced
+  ngOnInit(): void {
+    this.tmdb
+      .getGenres()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((list) => this.genres.set(list));
+
+    this.tmdb
+      .getWatchProviders('GB')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((list) => this.providers.set(list));
+
+    this.tmdb
+      .getLanguages()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((list) => this.languages.set(list));
+
+    this.tmdb.filters$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((filters) => {
+      this.draftFilters = { ...filters, genres: [...filters.genres] };
+      this.activeFilters.set({ ...filters, genres: [...filters.genres] });
+    });
+
+    this.auth.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
+      if (!user) {
+        this.userName.set('Guest');
+        return;
+      }
+      const display =
+        user.user_metadata?.['full_name'] ||
+        user.user_metadata?.['username'] ||
+        user.user_metadata?.['name'] ||
+        user.email?.split('@')[0] ||
+        'Viewer';
+      this.userName.set(display);
+    });
+  }
+
+  // Opens or collapses the filter drawer on narrow screens
+  toggleMobileFilters(): void {
+    this.mobileFiltersOpen.update((open) => !open);
+  }
+
+  // Publishes updated filter selections to Tmdb so discoverState$ fetches matching films
+  onFilterChange(): void {
+    this.tmdb.updateFilters({
+      ...this.draftFilters,
+      genres: [...this.draftFilters.genres],
+    });
+  }
+
+  // Removes a single active filter value when its chip is clicked
+  removeChip(chip: FilterChip): void {
+    this.tmdb.removeFilter(chip.key, chip.value);
+  }
+
+  // Clears all active filters back to INITIAL_FILTERS
+  clearAll(): void {
+    this.tmdb.resetFilters();
+  }
+
+  // Identifies each chip by filter key and value in the @for loop
+  trackChip(_index: number, chip: FilterChip): string {
+    return `${String(chip.key)}-${String(chip.value)}`;
   }
 }

@@ -38,9 +38,8 @@ export class TitleDetail implements OnInit {
     private movieId = 0;
     togglingWatchlist = false;
 
+    // Watches route :id changes so switching films cancels any in-flight request
     ngOnInit(): void {
-        void this.watchlist.load();
-
         this.detailState$ = this.route.paramMap.pipe(
             switchMap((params) => {
                 this.movieId = Number(params.get('id'));
@@ -49,39 +48,30 @@ export class TitleDetail implements OnInit {
         );
     }
 
+    // Re-runs the detail load stream for the active film ID after an error
     retry(): void {
         if (this.movieId) {
             this.detailState$ = this.load(this.movieId);
         }
     }
 
+    // Navigates back to the Discover view
     closeDetail(): void {
         void this.router.navigate(['/discover']);
     }
 
-    async toggleWatchlist(film: FilmDetail, currentlySaved: boolean): Promise<void> {
+    // Toggles the current film in WatchlistService and prevents overlapping clicks
+    async toggleWatchlist(film: FilmDetail): Promise<void> {
         if (this.togglingWatchlist) return;
         this.togglingWatchlist = true;
         try {
-            const filmItem: Film = {
-                id: film.id,
-                title: film.title,
-                poster_path: film.poster_path,
-                backdrop_path: film.backdrop_path ?? null,
-                release_date: film.release_date,
-                vote_average: film.vote_average,
-            };
-
-            if (currentlySaved) {
-                await this.watchlist.remove(filmItem.id);
-            } else {
-                await this.watchlist.add(filmItem);
-            }
+            await this.watchlist.toggle(film);
         } finally {
             this.togglingWatchlist = false;
         }
     }
 
+    // Combines movie details from Tmdb with live watchlist membership
     private load(id: number): Observable<DetailState> {
         if (!id) {
             return of({ loading: false, film: null, error: 'Invalid film ID.', inWatchlist: false });
@@ -99,11 +89,11 @@ export class TitleDetail implements OnInit {
                     })
                 )
             ),
-            this.watchlist.items$.pipe(startWith([] as Film[])),
+            this.watchlist.savedIds$,
         ]).pipe(
-            map(([detail, savedItems]) => ({
+            map(([detail, savedIds]) => ({
                 ...detail,
-                inWatchlist: savedItems.some((item) => item.id === id),
+                inWatchlist: savedIds.has(id),
             }))
         );
     }
@@ -120,8 +110,7 @@ export class TitleDetail implements OnInit {
     }
 
     directorName(film: FilmDetail): string | null {
-        const dir = film.credits?.crew?.find((person) => person.job === 'Director');
-        return dir ? dir.name : null;
+        return film.credits?.crew?.find((person) => person.job === 'Director')?.name ?? null;
     }
 
     castList(film: FilmDetail) {

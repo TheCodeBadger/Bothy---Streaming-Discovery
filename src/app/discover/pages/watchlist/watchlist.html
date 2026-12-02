@@ -7,6 +7,7 @@
     <app-state-feedback variant="error" heading="Could not load watchlist" [message]="error()!" actionLabel="Retry"
         actionIcon="pi-refresh" (action)="ngOnInit()" />
     } @else if (items().length > 0) {
+    <!-- Renders saved films using FilmCardComponent -->
     <div class="watchlist-grid">
         @for (item of items(); track item.id) {
         <app-film-card [film]="item" [showRating]="true" />
