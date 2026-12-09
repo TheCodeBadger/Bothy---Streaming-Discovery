@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
 import { Skeleton } from 'primeng/skeleton';
+import { Auth } from '../../../auth/services/auth';
 import { Film, FilmDetail, RegionWatchProviders, Tmdb } from '../../services/tmdb/tmdb';
 import { WatchlistService } from '../../services/watchlist/watchlist';
 import { ProviderComponent } from '../../../shared/components/provider/provider';
@@ -31,6 +32,7 @@ interface DetailState {
 export class TitleDetail implements OnInit {
     private route = inject(ActivatedRoute);
     private router = inject(Router);
+    private auth = inject(Auth);
     private tmdb = inject(Tmdb);
     private watchlist = inject(WatchlistService);
 
@@ -38,8 +40,8 @@ export class TitleDetail implements OnInit {
     private movieId = 0;
     togglingWatchlist = false;
 
-    // Watches route :id changes so switching films cancels any in-flight request
     ngOnInit(): void {
+        // Cancel in-flight detail requests when switching between films
         this.detailState$ = this.route.paramMap.pipe(
             switchMap((params) => {
                 this.movieId = Number(params.get('id'));
@@ -48,20 +50,22 @@ export class TitleDetail implements OnInit {
         );
     }
 
-    // Re-runs the detail load stream for the active film ID after an error
     retry(): void {
         if (this.movieId) {
             this.detailState$ = this.load(this.movieId);
         }
     }
 
-    // Navigates back to the Discover view
     closeDetail(): void {
-        void this.router.navigate(['/discover']);
+        void this.router.navigate(['/']);
     }
 
-    // Toggles the current film in WatchlistService and prevents overlapping clicks
     async toggleWatchlist(film: FilmDetail): Promise<void> {
+        if (!this.auth.currentUser$.value) {
+            void this.router.navigate(['/login']);
+            return;
+        }
+
         if (this.togglingWatchlist) return;
         this.togglingWatchlist = true;
         try {
@@ -71,7 +75,6 @@ export class TitleDetail implements OnInit {
         }
     }
 
-    // Combines movie details from Tmdb with live watchlist membership
     private load(id: number): Observable<DetailState> {
         if (!id) {
             return of({ loading: false, film: null, error: 'Invalid film ID.', inWatchlist: false });

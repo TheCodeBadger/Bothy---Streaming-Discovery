@@ -1,11 +1,10 @@
 @if (!isTitleDetail()) {
 <header class="app-header">
     <div class="app-header-inner">
-        <a class="brand-logo" routerLink="/discover">BOTHY</a>
+        <a class="brand-logo" routerLink="/">BOTHY</a>
 
-        <!-- Primary navigation between Discover and My Watchlist -->
         <nav class="app-nav" aria-label="Primary navigation">
-            <a routerLink="/discover" [class.is-active]="activeTab() === 'discover'"
+            <a routerLink="/" [class.is-active]="activeTab() === 'discover'"
                 [attr.aria-current]="activeTab() === 'discover' ? 'page' : null">
                 Discover
             </a>
@@ -15,7 +14,6 @@
             </a>
         </nav>
 
-        <!-- Clicking the signed-in user name logs out of the session -->
         <div class="app-user-greeting">
             @if (isLoggedIn()) {
             <span>{{ timeGreeting() }},</span>
@@ -30,7 +28,6 @@
 </header>
 }
 
-<!-- Route-aware hero banner rendered above the active page -->
 @if (hero(); as activeHero) {
 <section class="app-hero" aria-label="Featured banner">
     <div class="app-hero-inner">

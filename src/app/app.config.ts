@@ -1,9 +1,13 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import {
+  ApplicationConfig,
+  provideBrowserGlobalErrorListeners,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
 import { routes } from './app.routes';
-import { provideHttpClient } from '@angular/common/http';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,8 +19,8 @@ export const appConfig: ApplicationConfig = {
       ripple: true,
       theme: {
         preset: Aura,
-        options: { darkModeSelector: '.app-dark' }
-      }
-    })
-  ]
+        options: { darkModeSelector: '.app-dark' },
+      },
+    }),
+  ],
 };

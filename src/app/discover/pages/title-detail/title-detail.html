@@ -12,7 +12,6 @@
     @let film = state.film;
     @let providers = ukProviders(film);
 
-    <!-- Hero card displays the film backdrop behind poster, synopsis, and credits -->
     <article class="detail-card" [style.background-image]="
           film.backdrop_path
             ? 'url(https://image.tmdb.org/t/p/w1280' + film.backdrop_path + ')'
@@ -58,7 +57,6 @@
                 {{ film.overview || 'No synopsis available for this title.' }}
             </p>
 
-            <!-- Toggles whether this film is saved in the user's watchlist -->
             <div class="watchlist-action-row">
                 <button type="button" class="watchlist-toggle-btn" [disabled]="togglingWatchlist"
                     (click)="toggleWatchlist(film)">
@@ -89,10 +87,8 @@
         </aside>
     </article>
 
-    <!-- Renders UK streaming, rent, and buy options via ProviderComponent -->
     <app-provider [providers]="providers" />
 
-    <!-- Renders recommended films via TitleGridComponent -->
     @if (recommendations(film).length > 0) {
     <section class="rec-section" aria-labelledby="rec-heading">
         <h2 id="rec-heading">You Might Also Like</h2>

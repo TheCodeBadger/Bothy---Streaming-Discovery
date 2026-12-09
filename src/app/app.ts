@@ -1,5 +1,5 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
-import { Router, NavigationEnd, RouterLink, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { Auth } from './auth/services/auth';
@@ -28,8 +28,8 @@ export class App implements OnInit {
   activeTab = signal<'discover' | 'watchlist'>(this.getActiveTab(this.router.url));
   hero = signal<HeroConfig | null>(this.getHeroForUrl(this.router.url, ''));
 
-  // Syncs greeting, active navigation tab, and hero banner with auth and route changes
   ngOnInit(): void {
+    // Keep header greeting and hero banner synced with auth changes
     this.auth.currentUser$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((user) => {
@@ -48,6 +48,7 @@ export class App implements OnInit {
         this.hero.set(this.getHeroForUrl(this.router.url, name));
       });
 
+    // Update active nav tab and hero state on navigation
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -62,7 +63,6 @@ export class App implements OnInit {
       });
   }
 
-  // Signs out of Supabase and redirects to the login route
   onLogout(): void {
     this.auth.logout().subscribe({
       next: () => {
@@ -88,20 +88,17 @@ export class App implements OnInit {
     }
 
     if (url.startsWith('/watchlist')) {
-      const heading = name ? `${name}'s watchlist` : 'Your watchlist';
       return {
         eyebrow: 'YOUR SAVED COLLECTION',
-        title: heading,
-        subtitle:
-          'Add your favourite films to your watchlist here and save them for later.',
+        title: name ? `${name}'s watchlist` : 'Your watchlist',
+        subtitle: 'Add your favourite films to your watchlist here and save them for later.',
       };
     }
 
     return {
       eyebrow: 'YOUR NEXT GREAT WATCH AWAITS',
       title: 'Find your next favourite',
-      subtitle:
-        'Discover films worth settling in for, from timeless classics to hidden gems.',
+      subtitle: 'Discover films worth settling in for, from timeless classics to hidden gems.',
     };
   }
 }

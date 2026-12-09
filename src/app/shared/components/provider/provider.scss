@@ -1,5 +1,5 @@
 .providers-box {
-    background-color: var(--bothy-surface-primary, #18211c);
+    background-color: var(--bothy-surface-primary);
     border: 1px solid rgba(70, 83, 74, 0.55);
     border-radius: 0.5rem;
     padding: 1.25rem 1.5rem;
@@ -18,17 +18,17 @@
         font-weight: 400;
         font-size: 1.15rem;
         margin: 0;
-        color: var(--bothy-text-primary, #f3f0e8);
+        color: var(--bothy-text-primary);
     }
 
     p {
         margin: 0.2rem 0 0;
         font-size: 0.78rem;
-        color: var(--bothy-text-secondary, #b4bdb5);
+        color: var(--bothy-text-secondary);
     }
 
     a {
-        color: var(--bothy-accent-gold, #c58a4b);
+        color: var(--bothy-accent-gold);
         font-size: 0.8rem;
         text-decoration: none;
         white-space: nowrap;
@@ -51,7 +51,7 @@
     height: 2.35rem;
     border-radius: 0.375rem;
     overflow: hidden;
-    background-color: var(--bothy-surface-raised, #222d26);
+    background-color: var(--bothy-surface-raised);
     border: 1px solid rgba(70, 83, 74, 0.55);
     display: inline-flex;
     align-items: center;
@@ -59,7 +59,7 @@
     transition: border-color 0.15s ease, transform 0.15s ease;
 
     &:hover {
-        border-color: var(--bothy-accent-gold, #c58a4b);
+        border-color: var(--bothy-accent-gold);
         transform: translateY(-1px);
     }
 
@@ -74,5 +74,5 @@
 .providers-empty {
     margin: 0;
     font-size: 0.85rem;
-    color: var(--bothy-text-secondary, #b4bdb5);
+    color: var(--bothy-text-secondary);
 }

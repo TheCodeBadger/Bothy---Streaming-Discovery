@@ -5,9 +5,8 @@
     </p>
     } @else if (error()) {
     <app-state-feedback variant="error" heading="Could not load watchlist" [message]="error()!" actionLabel="Retry"
-        actionIcon="pi-refresh" (action)="ngOnInit()" />
+        actionIcon="pi-refresh" (action)="reload()" />
     } @else if (items().length > 0) {
-    <!-- Renders saved films using FilmCardComponent -->
     <div class="watchlist-grid">
         @for (item of items(); track item.id) {
         <app-film-card [film]="item" [showRating]="true" />
@@ -16,6 +15,6 @@
     } @else {
     <app-state-feedback variant="empty" heading="Your watchlist is empty"
         message="Click the heart on any film card or detail page to save it for later." actionLabel="Browse Discover"
-        actionIcon="pi-compass" routerLink="/discover" />
+        actionIcon="pi-compass" [actionRoute]="'/'" />
     }
 </section>

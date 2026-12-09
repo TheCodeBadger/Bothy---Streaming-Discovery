@@ -1,8 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-
-import { environment } from '../../../../environment/environment';
-
 import {
   BehaviorSubject,
   catchError,
@@ -13,6 +10,7 @@ import {
   startWith,
   switchMap,
 } from 'rxjs';
+import { environment } from '../../../../environment/environment';
 
 export interface Film {
   id: number;
@@ -31,7 +29,7 @@ export interface Genre {
   name: string;
 }
 
-export interface WatchProviderOption {
+export interface WatchProviderItem {
   provider_id: number;
   provider_name: string;
   logo_path: string;
@@ -57,12 +55,6 @@ export interface DiscoverState {
   loading: boolean;
   films: Film[];
   error: string | null;
-}
-
-export interface WatchProviderItem {
-  provider_id: number;
-  provider_name: string;
-  logo_path: string;
 }
 
 export interface RegionWatchProviders {
@@ -164,10 +156,10 @@ export class Tmdb {
       );
   }
 
-  getWatchProviders(region = 'GB'): Observable<WatchProviderOption[]> {
+  getWatchProviders(region = 'GB'): Observable<WatchProviderItem[]> {
     const params = this.createParams({ watch_region: region });
     return this.http
-      .get<{ results: WatchProviderOption[] }>(`${this.baseUrl}/watch/providers/movie`, { params })
+      .get<{ results: WatchProviderItem[] }>(`${this.baseUrl}/watch/providers/movie`, { params })
       .pipe(
         map((res) =>
           (res.results || []).sort((a, b) => a.provider_name.localeCompare(b.provider_name))
@@ -216,6 +208,7 @@ export class Tmdb {
     }
     if (filters.minRating !== null && filters.minRating !== undefined) {
       params = params.set('vote_average.gte', String(filters.minRating));
+      // Filter out obscure low-vote titles when rating threshold is active
       params = params.set('vote_count.gte', '50');
     }
     if (filters.runtime === 'short') {

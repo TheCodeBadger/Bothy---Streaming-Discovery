@@ -3,8 +3,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { Auth } from '../../services/auth';
 import { MessageModule } from 'primeng/message';
+import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-login',
@@ -22,28 +22,28 @@ export class Login {
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
-  onSubmit() {
+  onSubmit(): void {
     if (this.loginForm.invalid) return;
     this.loading = true;
     this.error = '';
 
-    const {email, password} = this.loginForm.value;
+    const { email, password } = this.loginForm.value;
     this.authService.login(email!, password!).subscribe({
-      next: ({error}) => {
+      next: ({ error }) => {
         this.loading = false;
         if (error) {
-          this.error = error.message; // supabase error response    
+          this.error = error.message;
           return;
         }
-        this.router.navigate([''])    
+        void this.router.navigate(['/']);
       },
-      error: (err) => {
+      error: () => {
         this.loading = false;
-        this.error = 'Something went wrong please try again'; // network error
-      }  
-    })
+        this.error = 'Something went wrong please try again';
+      },
+    });
   }
 }

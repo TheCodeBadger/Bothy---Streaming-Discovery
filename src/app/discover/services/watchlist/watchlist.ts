@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject, Observable, map } from 'rxjs';
 import { Auth } from '../../../auth/services/auth';
 import { supabase } from '../../../auth/services/supabase.client';
-import { Film } from '../../services/tmdb/tmdb';
+import { Film } from '../tmdb/tmdb';
 
 @Injectable({
     providedIn: 'root',
@@ -11,9 +11,9 @@ export class WatchlistService {
     private auth = inject(Auth);
 
     private itemsSubject = new BehaviorSubject<Film[]>([]);
-    public readonly items$ = this.itemsSubject.asObservable();
-    public readonly savedIds$ = this.items$.pipe(
-        map((films) => new Set(films.map((f) => f.id)))
+    public readonly items$: Observable<Film[]> = this.itemsSubject.asObservable();
+    public readonly savedIds$: Observable<Set<number>> = this.items$.pipe(
+        map((films: Film[]) => new Set<number>(films.map((f) => f.id)))
     );
 
     constructor() {
@@ -42,18 +42,20 @@ export class WatchlistService {
             .select('movie_id, title, poster_path, backdrop_path, release_date, vote_average')
             .order('created_at', { ascending: false });
 
-        if (!error && data) {
-            this.itemsSubject.next(
-                data.map((row) => ({
-                    id: row.movie_id,
-                    title: row.title,
-                    poster_path: row.poster_path,
-                    backdrop_path: row.backdrop_path,
-                    release_date: row.release_date ?? '',
-                    vote_average: Number(row.vote_average) || 0,
-                }))
-            );
+        if (error) {
+            throw error;
         }
+
+        this.itemsSubject.next(
+            (data ?? []).map((row) => ({
+                id: row.movie_id,
+                title: row.title,
+                poster_path: row.poster_path,
+                backdrop_path: row.backdrop_path,
+                release_date: row.release_date ?? '',
+                vote_average: Number(row.vote_average) || 0,
+            }))
+        );
     }
 
     async toggle(film: Film): Promise<void> {
@@ -66,9 +68,7 @@ export class WatchlistService {
 
     async add(film: Film): Promise<void> {
         const user = this.auth.currentUser$.value;
-        if (!user) {
-            return;
-        }
+        if (!user) return;
 
         const normalized: Film = {
             id: film.id,
@@ -96,6 +96,7 @@ export class WatchlistService {
 
         if (error) {
             this.itemsSubject.next(previous);
+            throw error;
         }
     }
 
@@ -110,6 +111,7 @@ export class WatchlistService {
 
         if (error) {
             this.itemsSubject.next(previous);
+            throw error;
         }
     }
 }

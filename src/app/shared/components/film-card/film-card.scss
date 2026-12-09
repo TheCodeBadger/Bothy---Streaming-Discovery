@@ -2,8 +2,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    color: var(--bothy-text-primary, #f3f0e8);
-    background-color: var(--bothy-surface-card, #1b2520);
+    color: var(--bothy-text-primary);
+    background-color: var(--bothy-surface-card);
     border: 1px solid rgba(70, 83, 74, 0.5);
     border-radius: 0.65rem;
     overflow: hidden;
@@ -11,7 +11,7 @@
 
     &:hover {
         transform: translateY(-3px);
-        border-color: var(--bothy-accent-gold, #c58a4b);
+        border-color: var(--bothy-accent-gold);
     }
 }
 
@@ -19,7 +19,7 @@
     position: relative;
     aspect-ratio: 2 / 3;
     width: 100%;
-    background-color: var(--bothy-surface-primary, #18211c);
+    background-color: var(--bothy-surface-primary);
     overflow: hidden;
 }
 
@@ -44,7 +44,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--bothy-text-secondary, #b4bdb5);
+    color: var(--bothy-text-secondary);
     font-size: 0.8rem;
 }
 
@@ -58,7 +58,7 @@
     border-radius: 50%;
     border: 1px solid rgba(243, 240, 232, 0.35);
     background-color: rgba(17, 24, 21, 0.78);
-    color: var(--bothy-text-primary, #f3f0e8);
+    color: var(--bothy-text-primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -75,14 +75,14 @@
 
     &:hover:not(:disabled) {
         transform: scale(1.06);
-        border-color: var(--bothy-accent-gold, #c58a4b);
-        color: var(--bothy-accent-gold, #c58a4b);
+        border-color: var(--bothy-accent-gold);
+        color: var(--bothy-accent-gold);
     }
 
     &.is-saved {
-        border-color: var(--bothy-accent-gold, #c58a4b);
+        border-color: var(--bothy-accent-gold);
         background-color: rgba(17, 24, 21, 0.88);
-        color: var(--bothy-accent-gold, #c58a4b);
+        color: var(--bothy-accent-gold);
     }
 
     &:disabled {
@@ -101,7 +101,7 @@
     gap: 0.35rem;
     padding: 0.75rem 0.85rem 0.85rem;
     text-decoration: none;
-    color: var(--bothy-text-primary, #f3f0e8);
+    color: var(--bothy-text-primary);
 }
 
 .film-title {
@@ -109,8 +109,7 @@
     font-size: 0.92rem;
     font-weight: 600;
     line-height: 1.25;
-    color: var(--bothy-text-primary, #f3f0e8);
-    text-decoration: none;
+    color: var(--bothy-text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -121,13 +120,13 @@
     align-items: center;
     justify-content: space-between;
     font-size: 0.78rem;
-    color: var(--bothy-text-secondary, #b4bdb5);
+    color: var(--bothy-text-secondary);
 }
 
 .film-rating {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    color: var(--bothy-accent-gold, #c58a4b);
+    color: var(--bothy-accent-gold);
     font-weight: 600;
 }

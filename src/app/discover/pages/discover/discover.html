@@ -2,7 +2,7 @@
     <header class="discover-header">
         <div>
             <h2 class="discover-greeting">
-                {{ timeOfDayGreeting }}, <span class="accent-gold">{{ userName() }}</span>
+                {{ timeGreeting() }}, <span class="accent-gold">{{ userName() }}</span>
             </h2>
             <p class="discover-subtitle">What are you in the mood for?</p>
         </div>
@@ -87,7 +87,7 @@
 
     @if (tmdb.discoverState$ | async; as state) {
     @if (state.loading) {
-    <div class="film-grid" role="status" aria-live="polite" aria-label="Loading films">
+    <div class="skeleton-grid" role="status" aria-live="polite" aria-label="Loading films">
         @for (item of skeletonCards; track item) {
         <div class="skeleton-card">
             <p-skeleton width="100%" height="14rem" />

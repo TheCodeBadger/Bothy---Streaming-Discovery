@@ -12,7 +12,7 @@ import {
   INITIAL_FILTERS,
   LanguageOption,
   Tmdb,
-  WatchProviderOption,
+  WatchProviderItem,
 } from '../../services/tmdb/tmdb';
 import { TitleGridComponent } from '../../../shared/components/title-grid/title-grid';
 import { StateFeedbackComponent } from '../../../shared/components/state-feedback/state-feedback';
@@ -44,7 +44,7 @@ export class Discover implements OnInit {
 
   userName = signal<string>('Guest');
   genres = signal<Genre[]>([]);
-  providers = signal<WatchProviderOption[]>([]);
+  providers = signal<WatchProviderItem[]>([]);
   languages = signal<LanguageOption[]>([]);
   activeFilters = signal<DiscoverFilters>({ ...INITIAL_FILTERS, genres: [] });
   mobileFiltersOpen = signal(false);
@@ -79,14 +79,8 @@ export class Discover implements OnInit {
     return { label: String(year), value: year };
   });
 
-  get timeOfDayGreeting(): string {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Morning';
-    if (hour < 18) return 'Afternoon';
-    return 'Evening';
-  }
+  timeGreeting = signal<string>(this.getGreeting());
 
-  // Derives removable filter chips automatically from active filters and loaded lookup lists
   chips = computed<FilterChip[]>(() => {
     const f = this.activeFilters();
     const nextChips: FilterChip[] = [];
@@ -134,7 +128,6 @@ export class Discover implements OnInit {
     return nextChips;
   });
 
-  // Populates filter dropdown options and keeps draft/active filters and user greeting synced
   ngOnInit(): void {
     this.tmdb
       .getGenres()
@@ -151,32 +144,22 @@ export class Discover implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((list) => this.languages.set(list));
 
+    // Keep draft form controls in sync when chips or clear-all update filters externally
     this.tmdb.filters$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((filters) => {
       this.draftFilters = { ...filters, genres: [...filters.genres] };
       this.activeFilters.set({ ...filters, genres: [...filters.genres] });
     });
 
     this.auth.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
-      if (!user) {
-        this.userName.set('Guest');
-        return;
-      }
-      const display =
-        user.user_metadata?.['full_name'] ||
-        user.user_metadata?.['username'] ||
-        user.user_metadata?.['name'] ||
-        user.email?.split('@')[0] ||
-        'Viewer';
-      this.userName.set(display);
+      this.timeGreeting.set(this.getGreeting());
+      this.userName.set(this.auth.getDisplayName(user));
     });
   }
 
-  // Opens or collapses the filter drawer on narrow screens
   toggleMobileFilters(): void {
     this.mobileFiltersOpen.update((open) => !open);
   }
 
-  // Publishes updated filter selections to Tmdb so discoverState$ fetches matching films
   onFilterChange(): void {
     this.tmdb.updateFilters({
       ...this.draftFilters,
@@ -184,18 +167,22 @@ export class Discover implements OnInit {
     });
   }
 
-  // Removes a single active filter value when its chip is clicked
   removeChip(chip: FilterChip): void {
     this.tmdb.removeFilter(chip.key, chip.value);
   }
 
-  // Clears all active filters back to INITIAL_FILTERS
   clearAll(): void {
     this.tmdb.resetFilters();
   }
 
-  // Identifies each chip by filter key and value in the @for loop
   trackChip(_index: number, chip: FilterChip): string {
     return `${String(chip.key)}-${String(chip.value)}`;
+  }
+
+  private getGreeting(): string {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Morning';
+    if (hour < 18) return 'Afternoon';
+    return 'Evening';
   }
 }
